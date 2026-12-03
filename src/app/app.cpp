@@ -64,35 +64,36 @@ void App::close_lock() {
   lcd->lcd_print("Enter pin:");
 }
 
-bool App::checkPassword(const char *input) {
-  if (strcmp(input, password_) == 0) {
-    handle_state(LockState::ACCESS_GRANTED);
-    return true;
-  }
-
-  handle_state(LockState::ACCESS_DENIED);
-  return false;
-}
-
 void App::handle_key(char key) {
   if (state != LockState::WAITING_FOR_PIN) {
     return;
   }
+  PinEntry::Result result = pin_entry.handle_key(key);
 
-  if (key == '#' && pin_length == pin_length_max) {
-    pin_buffer[pin_length] = '\0';
-    checkPassword(pin_buffer);
-    pin_buffer[0] = '\0';
-    pin_length = 0;
-  } else if (key == '*') {
-    pin_buffer[0] = '\0';
-    pin_length = 0;
+  switch (result) {
+  case PinEntry::Result::Submitted: {
+    if (pin_entry.matches(password_)) {
+      handle_state(LockState::ACCESS_GRANTED);
+    } else {
+      handle_state(LockState::ACCESS_DENIED);
+    }
+
+    pin_entry.clear();
+    break;
+  }
+  case PinEntry::Result::Changed: {
+    uint8_t length = pin_entry.get_legnth();
+
+    lcd->set_cursor(0, 10 + length);
+    lcd->lcd_print(&pin_entry.data()[length - 1]);
+    break;
+  }
+  case PinEntry::Result::Cancelled: {
     lcd->clear();
     lcd->lcd_print("Enter pin:");
-  } else if (pin_length < pin_length_max && (key >= '0' && key <= '9')) {
-    pin_buffer[pin_length++] = key;
-    pin_buffer[pin_length] = '\0';
-    lcd->set_cursor(0, 10 + pin_length);
-    lcd->lcd_print(&pin_buffer[pin_length - 1]);
+    break;
+  }
+  default:
+    break;
   }
 }

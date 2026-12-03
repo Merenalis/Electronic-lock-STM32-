@@ -1,4 +1,5 @@
 #include "../drivers/lcd.hpp"
+#include "../drivers/pin_entry.hpp"
 #include "../drivers/servo.hpp"
 #include "../drivers/timer.hpp"
 
@@ -14,7 +15,7 @@ public:
   void update();
   void open_lock();
   void close_lock();
-  bool checkPassword(const char *input);
+  bool checkPassword();
   void handle_key(char key);
 
 private:
@@ -22,12 +23,10 @@ private:
   Servo *servo;
   LCD *lcd;
   LockState state;
+  PinEntry pin_entry;
   const char *password_ = "1234";
   uint32_t unlock_time = 0;
   uint32_t state_time = 0;
   uint32_t unlock_duration = 5000;
   uint32_t denied_duration = 5000;
-  char pin_buffer[5];
-  uint8_t pin_length = 0;
-  const uint8_t pin_length_max = 4;
 };

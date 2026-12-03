@@ -47,10 +47,7 @@ DoorState DoorSensor::raw_to_state(GPIO::GPIO_State raw_state) {
   }
 }
 
-DoorState DoorSensor::get_state() const {
-  return state;
-  ;
-};
+DoorState DoorSensor::get_state() const { return state; };
 
 bool DoorSensor::has_changed() {
   bool current = changed;
